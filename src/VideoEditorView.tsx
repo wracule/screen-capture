@@ -1343,6 +1343,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
 
   const canAddTtsClip = useMemo(
     () =>
+      tourVoiceEnabled &&
       !loadError &&
       duration > 0 &&
       calloutTrackLineWidthPx > 1e-6 &&
@@ -1352,8 +1353,12 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
         calloutTrackLineWidthPx,
         duration,
       ),
-    [loadError, duration, calloutTrackLineWidthPx, playheadNorm, ttsClips],
+    [tourVoiceEnabled, loadError, duration, calloutTrackLineWidthPx, playheadNorm, ttsClips],
   )
+
+  const addVoiceoverTooltip = tourVoiceEnabled
+    ? `Add voiceover at ${formatRulerLabel(currentTime)}`
+    : 'Turn narration on to add voiceover'
 
   const timelineSegments = useMemo(
     () => buildTimelineSegments(calloutGuides, duration),
@@ -1561,6 +1566,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
   }, [activeCalloutGuideId, calloutGuides])
 
   const showTtsMicBadge = useMemo(() => {
+    if (!tourVoiceEnabled) return false
     if (focusedTtsClipId != null) return false
     if (duration <= 0 || calloutTrackLineWidthPx <= 1e-6 || ttsClips.length === 0) return false
     const playheadNorm = Math.min(1, Math.max(0, currentTime / duration))
@@ -1572,7 +1578,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
         ttsClipCoreWidthPx(clip.expanded),
       ),
     )
-  }, [focusedTtsClipId, duration, calloutTrackLineWidthPx, ttsClips, currentTime])
+  }, [tourVoiceEnabled, focusedTtsClipId, duration, calloutTrackLineWidthPx, ttsClips, currentTime])
 
   const openTtsDialogueFromMicBadge = useCallback(() => {
     if (duration <= 0 || calloutTrackLineWidthPx <= 1e-6) return
@@ -1963,7 +1969,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                     </button>
                   </div>
                 ) : null}
-                {focusedTtsClipId != null ? (
+                {focusedTtsClipId != null && tourVoiceEnabled ? (
                   <div
                     className="video-editor__tts-dialogue-layer"
                     role="dialog"
@@ -2003,14 +2009,20 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                 className="video-editor__timeline-toolbar-voice-icon"
                 aria-hidden
               />
-              <Tooltip title="Tour voice" placement="top" disableInteractive enterDelay={400}>
+              <Tooltip title="Narration on/off" placement="top" disableInteractive enterDelay={400}>
                 <button
                   type="button"
                   className="video-editor__timeline-toolbar-voice-toggle"
                   role="switch"
                   aria-pressed={tourVoiceEnabled}
-                  aria-label="Tour voice"
-                  onClick={() => setTourVoiceEnabled((enabled) => !enabled)}
+                  aria-label="Narration on/off"
+                  onClick={() => {
+                    setTourVoiceEnabled((enabled) => {
+                      const next = !enabled
+                      if (!next) setFocusedTtsClipId(null)
+                      return next
+                    })
+                  }}
                 >
                   <span className="video-editor__timeline-toolbar-voice-toggle-track" aria-hidden>
                     <span className="video-editor__timeline-toolbar-voice-toggle-handle">
@@ -2062,12 +2074,12 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                 </span>
               </Tooltip>
               <span className="video-editor__timeline-toolbar-separator" aria-hidden />
-              <Tooltip title="Previous segment" placement="top" disableInteractive enterDelay={400}>
+              <Tooltip title="Previous callout" placement="top" disableInteractive enterDelay={400}>
                 <span className="video-editor__timeline-toolbar-transport-tooltip-wrap">
                   <button
                     type="button"
                     className="video-editor__timeline-toolbar-transport-btn"
-                    aria-label="Previous segment"
+                    aria-label="Previous callout"
                     disabled={loadError || duration <= 0 || !canSkipSegmentBack}
                     onClick={skipToPreviousSegment}
                   >
@@ -2075,12 +2087,12 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                   </button>
                 </span>
               </Tooltip>
-              <Tooltip title="Rewind playhead" placement="top" disableInteractive enterDelay={400}>
+              <Tooltip title="Nudge playhead back" placement="top" disableInteractive enterDelay={400}>
                 <span className="video-editor__timeline-toolbar-transport-tooltip-wrap">
                   <button
                     type="button"
                     className="video-editor__timeline-toolbar-transport-btn"
-                    aria-label="Rewind playhead"
+                    aria-label="Nudge playhead back"
                     disabled={!canNudgePlayheadBack}
                     onClick={nudgePlayheadBack}
                   >
@@ -2129,12 +2141,12 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                   {formatRulerLabel(duration)}
                 </span>
               </span>
-              <Tooltip title="Fast forward playhead" placement="top" disableInteractive enterDelay={400}>
+              <Tooltip title="Nudge playhead forward" placement="top" disableInteractive enterDelay={400}>
                 <span className="video-editor__timeline-toolbar-transport-tooltip-wrap">
                   <button
                     type="button"
                     className="video-editor__timeline-toolbar-transport-btn"
-                    aria-label="Fast forward playhead"
+                    aria-label="Nudge playhead forward"
                     disabled={!canNudgePlayheadForward}
                     onClick={nudgePlayheadForward}
                   >
@@ -2142,12 +2154,12 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                   </button>
                 </span>
               </Tooltip>
-              <Tooltip title="Next segment" placement="top" disableInteractive enterDelay={400}>
+              <Tooltip title="Next callout" placement="top" disableInteractive enterDelay={400}>
                 <span className="video-editor__timeline-toolbar-transport-tooltip-wrap">
                   <button
                     type="button"
                     className="video-editor__timeline-toolbar-transport-btn"
-                    aria-label="Next segment"
+                    aria-label="Next callout"
                     disabled={loadError || duration <= 0 || !canSkipSegmentForward}
                     onClick={skipToNextSegment}
                   >
@@ -2157,7 +2169,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
               </Tooltip>
               <span className="video-editor__timeline-toolbar-separator" aria-hidden />
               <Tooltip
-                title={`Add voiceover at ${formatRulerLabel(currentTime)}`}
+                title={addVoiceoverTooltip}
                 placement="top"
                 disableInteractive
                 enterDelay={400}
@@ -2585,6 +2597,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                           </div>
                         </div>
                       </div>
+                      {tourVoiceEnabled ? (
                       <div
                         className={
                           'video-editor__timeline-track video-editor__timeline-track--tts' +
@@ -2703,6 +2716,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                           </div>
                         </div>
                       </div>
+                      ) : null}
                     </div>
                     <div
                       className="video-editor__timeline-filmstrip-viewport"
