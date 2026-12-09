@@ -2220,10 +2220,17 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
             className={`video-editor__preview-surface${cropUiOpen && !loadError ? ' video-editor__preview-surface--crop-open' : ''}`}
             style={{ ...previewSurfaceFitVarsStyle, ...previewSurfaceAspectStyle }}
           >
+            {/* Faux browser bar, matching the HTML Unification tour editor: dots, centered title, capture size. */}
             <div className="video-editor__preview-window-chrome" aria-hidden>
-              <span className="video-editor__preview-window-dot video-editor__preview-window-dot--lead" />
-              <span className="video-editor__preview-window-dot" />
-              <span className="video-editor__preview-window-dot" />
+              <span className="video-editor__preview-window-dots">
+                <span className="video-editor__preview-window-dot" />
+                <span className="video-editor__preview-window-dot" />
+                <span className="video-editor__preview-window-dot" />
+              </span>
+              <span className="video-editor__preview-window-title">{title}</span>
+              <span className="video-editor__preview-window-size">
+                {videoIntrinsicSize ? `${videoIntrinsicSize.w} × ${videoIntrinsicSize.h}` : '1920 × 1080'}
+              </span>
             </div>
           {loadError ? (
             <div className="video-editor__video-error">

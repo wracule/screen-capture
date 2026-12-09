@@ -335,7 +335,12 @@
   padding-top: var(--video-editor-preview-stage-padding);
   padding-inline: var(--video-editor-preview-stage-padding);
   padding-bottom: var(--video-editor-preview-stage-padding);
-  background: var(--video-editor-preview-chrome-bg);
+  /* Editing area backdrop from the HTML Unification tour editor stage, with its glows toned down. */
+  background-color: #121014;
+  background-image:
+    radial-gradient(58% 48% at 100% 100%, rgba(122, 76, 52, 0.6) 0%, rgba(90, 54, 36, 0.32) 42%, rgba(42, 36, 54, 0) 72%),
+    radial-gradient(75% 60% at 0% 0%, rgba(90, 76, 112, 0.6) 0%, rgba(76, 70, 88, 0) 62%),
+    radial-gradient(120% 100% at 50% 42%, #3a3742 0%, #221f29 52%, #121014 100%);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -354,10 +359,11 @@
 .video-editor__preview-surface {
   --preview-fit-ar-w: 16;
   --preview-fit-ar-h: 9;
-  --video-editor-preview-surface-border-top: 20px;
-  --video-editor-preview-surface-border-inline: 10px;
-  --video-editor-preview-surface-border-bottom: 10px;
-  --video-editor-preview-surface-radius: 16px;
+  /* Browser frame from the HTML Unification tour editor: 36px bar, 1px edges, 12px corners. */
+  --video-editor-preview-surface-border-top: 36px;
+  --video-editor-preview-surface-border-inline: 1px;
+  --video-editor-preview-surface-border-bottom: 1px;
+  --video-editor-preview-surface-radius: 12px;
   position: relative;
   box-sizing: border-box;
   justify-self: center;
@@ -371,8 +377,11 @@
   min-height: 0;
   aspect-ratio: 16 / 9;
   background: var(--video-editor-preview-chrome-bg);
+  background-clip: padding-box;
   border-style: solid;
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: #5a6068;
+  border-top-color: transparent;
+  filter: drop-shadow(0 24px 64px rgba(0, 0, 0, 0.5));
   border-width: var(--video-editor-preview-surface-border-top) var(--video-editor-preview-surface-border-inline)
     var(--video-editor-preview-surface-border-bottom) var(--video-editor-preview-surface-border-inline);
   border-radius: var(--video-editor-preview-surface-radius);
@@ -385,25 +394,53 @@
   position: absolute;
   top: calc(-1 * var(--video-editor-preview-surface-border-top));
   left: calc(-1 * var(--video-editor-preview-surface-border-inline));
+  right: calc(-1 * var(--video-editor-preview-surface-border-inline));
   z-index: 6;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: var(--video-editor-preview-surface-border-top);
-  padding-left: 12px;
+  padding: 0 14px;
+  border: 1px solid #5a6068;
+  border-radius: var(--video-editor-preview-surface-radius) var(--video-editor-preview-surface-radius) 0 0;
+  background: linear-gradient(180deg, rgba(88, 93, 100, 0.48) 0%, rgba(62, 67, 74, 0.4) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   pointer-events: none;
 }
 
-.video-editor__preview-window-dot {
+.video-editor__preview-window-dots {
+  display: flex;
   flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.42);
+  gap: 8px;
 }
 
-.video-editor__preview-window-dot--lead {
-  background: rgba(0, 0, 0, 0.78);
+.video-editor__preview-window-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #9a9ea6;
+}
+
+.video-editor__preview-window-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.video-editor__preview-window-size {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #8a8f95;
 }
 
 .video-editor__preview-surface--crop-open {
