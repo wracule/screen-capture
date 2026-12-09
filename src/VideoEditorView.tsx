@@ -29,8 +29,24 @@ import SkipNextRoundedIcon from '@mui/icons-material/SkipNextRounded'
 import FastRewindRoundedIcon from '@mui/icons-material/FastRewindRounded'
 import FastForwardRoundedIcon from '@mui/icons-material/FastForwardRounded'
 import RecordVoiceOverRoundedIcon from '@mui/icons-material/RecordVoiceOverRounded'
+import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined'
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
+import FastForwardOutlinedIcon from '@mui/icons-material/FastForwardOutlined'
 import Tooltip from '@mui/material/Tooltip'
 import ChatAddOnOutlined from './icons/ChatAddOnOutlined'
+import { CalloutRichTextEditor, richTextHasContent, type CalloutMedia } from './CalloutRichTextEditor'
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import { CalloutMetaSelect, type CalloutMetaOption } from './CalloutMetaSelect'
+import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded'
+import WebAssetRoundedIcon from '@mui/icons-material/WebAssetRounded'
+import HighlightAltRoundedIcon from '@mui/icons-material/HighlightAltRounded'
+import AdjustRoundedIcon from '@mui/icons-material/AdjustRounded'
+import BlockRoundedIcon from '@mui/icons-material/BlockRounded'
+import OpenWithRoundedIcon from '@mui/icons-material/OpenWithRounded'
+import NorthRoundedIcon from '@mui/icons-material/NorthRounded'
+import SouthRoundedIcon from '@mui/icons-material/SouthRounded'
+import WestRoundedIcon from '@mui/icons-material/WestRounded'
+import EastRoundedIcon from '@mui/icons-material/EastRounded'
 import './VideoEditorView.css'
 
 type VideoEditorViewProps = {
@@ -543,6 +559,74 @@ function mulberry32(seed: number): () => number {
   }
 }
 
+type CalloutText = {
+  title: string
+  body: string
+}
+
+type CalloutKind = 'callout' | 'modal'
+type CalloutTarget = 'area' | 'hotspot' | 'none'
+type CalloutPosition = 'auto' | 'top' | 'right' | 'bottom' | 'left'
+
+type CalloutSettings = {
+  kind: CalloutKind
+  target: CalloutTarget
+  position: CalloutPosition
+}
+
+const DEFAULT_CALLOUT_SETTINGS: CalloutSettings = { kind: 'callout', target: 'area', position: 'auto' }
+
+const CALLOUT_KIND_OPTIONS: CalloutMetaOption<CalloutKind>[] = [
+  { id: 'callout', label: 'Callout', icon: <ChatBubbleOutlineRoundedIcon fontSize="inherit" /> },
+  { id: 'modal', label: 'Modal', icon: <WebAssetRoundedIcon fontSize="inherit" /> },
+]
+
+const CALLOUT_TARGET_OPTIONS: CalloutMetaOption<CalloutTarget>[] = [
+  { id: 'area', label: 'Target Area', icon: <HighlightAltRoundedIcon fontSize="inherit" /> },
+  { id: 'hotspot', label: 'Hotspot', icon: <AdjustRoundedIcon fontSize="inherit" /> },
+  { id: 'none', label: 'No target', icon: <BlockRoundedIcon fontSize="inherit" /> },
+]
+
+const CALLOUT_POSITION_OPTIONS: CalloutMetaOption<CalloutPosition>[] = [
+  { id: 'auto', label: 'Auto', icon: <OpenWithRoundedIcon fontSize="inherit" /> },
+  { id: 'top', label: 'Top', icon: <NorthRoundedIcon fontSize="inherit" /> },
+  { id: 'right', label: 'Right', icon: <EastRoundedIcon fontSize="inherit" /> },
+  { id: 'bottom', label: 'Bottom', icon: <SouthRoundedIcon fontSize="inherit" /> },
+  { id: 'left', label: 'Left', icon: <WestRoundedIcon fontSize="inherit" /> },
+]
+
+/** Stable layout seed per callout id, so a callout keeps its anchor when others are added before it. */
+function calloutLayoutIndexForId(id: string): number {
+  const n = Number.parseInt(id.slice(id.lastIndexOf('-') + 1), 10)
+  if (!Number.isFinite(n)) return 0
+  return id.startsWith('callout-seed-') ? n : CALLOUT_MARKER_PCTS.length + n
+}
+
+/** Prototype sample so the media thumbnail shows without uploading anything. */
+function createSeedCalloutMediaMap(): Record<string, CalloutMedia> {
+  const base = import.meta.env.BASE_URL
+  return {
+    'callout-seed-1': { kind: 'image', url: `${base}images/callout-samples/dashboard.svg`, name: 'dashboard.svg' },
+    'callout-seed-3': { kind: 'video', url: `${base}videos/talking-head.mp4`, name: 'talking-head.mp4' },
+    'callout-seed-4': { kind: 'image', url: `${base}images/callout-samples/settings.svg`, name: 'settings.svg' },
+    'callout-seed-7': { kind: 'image', url: `${base}images/callout-samples/billing.svg`, name: 'billing.svg' },
+    'callout-seed-8': { kind: 'video', url: `${base}videos/preview.mp4`, name: 'preview.mp4' },
+  }
+}
+
+function revokeCalloutMediaUrl(media: CalloutMedia | undefined) {
+  if (media?.url.startsWith('blob:')) URL.revokeObjectURL(media.url)
+}
+
+function createSeedCalloutTextMap(): Record<string, CalloutText> {
+  const map: Record<string, CalloutText> = {}
+  CALLOUT_MARKER_PCTS.forEach((_, index) => {
+    const { title, body } = buildTourCalloutForIndex(index)
+    map[`callout-seed-${index}`] = { title, body }
+  })
+  return map
+}
+
 function buildTourCalloutForIndex(index: number): TourCalloutPreview {
   const rand = mulberry32(index * 2654435761 + 1013904223)
   const anchorXPct = 22 + rand() * 56
@@ -710,6 +794,13 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
   const [calloutSpeedByGuideId, setCalloutSpeedByGuideId] = useState<Record<string, CalloutSpeedId>>(() =>
     createDefaultCalloutSpeedMap(createSeedCalloutGuides()),
   )
+  const [calloutTextById, setCalloutTextById] = useState<Record<string, CalloutText>>(() =>
+    createSeedCalloutTextMap(),
+  )
+  const [calloutSettingsById, setCalloutSettingsById] = useState<Record<string, CalloutSettings>>({})
+  const [calloutMediaById, setCalloutMediaById] = useState<Record<string, CalloutMedia>>(() => createSeedCalloutMediaMap())
+  const [calloutPanelOpen, setCalloutPanelOpen] = useState(true)
+  const calloutPanelListRef = useRef<HTMLOListElement>(null)
   const [ttsClips, setTtsClips] = useState<TtsClip[]>([])
   const [focusedTtsClipId, setFocusedTtsClipId] = useState<string | null>(null)
   const ttsClipIdRef = useRef(0)
@@ -867,6 +958,12 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
     calloutSeedsFixedRef.current = false
     setCalloutSpeedMenuOpen(false)
     setCalloutSpeedByGuideId(createDefaultCalloutSpeedMap(seeds))
+    setCalloutTextById(createSeedCalloutTextMap())
+    setCalloutSettingsById({})
+    setCalloutMediaById((prev) => {
+      Object.values(prev).forEach(revokeCalloutMediaUrl)
+      return createSeedCalloutMediaMap()
+    })
     focusedCalloutGuideIdRef.current = null
     snappedCalloutGuideIdRef.current = null
     pendingInitialPlayheadSeekRef.current = true
@@ -1003,6 +1100,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
       [...prev, { id, centerNorm }].sort((a, b) => a.centerNorm - b.centerNorm),
     )
     setCalloutSpeedByGuideId((prev) => ({ ...prev, [id]: '1' }))
+    setCalloutTextById((prev) => ({ ...prev, [id]: { title: '', body: '' } }))
     setCurrentTime(centerNorm * duration)
     seekTo(centerNorm * duration)
     syncCalloutDotStates(id, centerNorm)
@@ -1561,9 +1659,73 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
 
   const activeTourCallout = useMemo(() => {
     if (activeCalloutGuideId == null) return null
-    const guideIndex = calloutGuides.findIndex((guide) => guide.id === activeCalloutGuideId)
-    return buildTourCalloutForIndex(guideIndex >= 0 ? guideIndex : 0)
-  }, [activeCalloutGuideId, calloutGuides])
+    const layout = buildTourCalloutForIndex(calloutLayoutIndexForId(activeCalloutGuideId))
+    const text = calloutTextById[activeCalloutGuideId] ?? { title: '', body: '' }
+    const settings = calloutSettingsById[activeCalloutGuideId] ?? DEFAULT_CALLOUT_SETTINGS
+    const placement: 'top' | 'right' | 'bottom' | 'left' =
+      settings.position === 'auto' ? layout.bubbleSide : settings.position
+    const media = calloutMediaById[activeCalloutGuideId] ?? null
+    return { ...layout, ...settings, placement, media, title: text.title, body: text.body }
+  }, [activeCalloutGuideId, calloutTextById, calloutSettingsById, calloutMediaById])
+
+  const setCalloutMedia = useCallback((guideId: string, media: CalloutMedia | null) => {
+    setCalloutMediaById((prev) => {
+      revokeCalloutMediaUrl(prev[guideId])
+      const next = { ...prev }
+      if (media) next[guideId] = media
+      else delete next[guideId]
+      return next
+    })
+  }, [])
+
+  const updateCalloutSettings = useCallback((guideId: string, patch: Partial<CalloutSettings>) => {
+    setCalloutSettingsById((prev) => ({
+      ...prev,
+      [guideId]: { ...(prev[guideId] ?? DEFAULT_CALLOUT_SETTINGS), ...patch },
+    }))
+  }, [])
+
+  const updateCalloutText = useCallback((guideId: string, patch: Partial<CalloutText>) => {
+    setCalloutTextById((prev) => ({
+      ...prev,
+      [guideId]: { ...(prev[guideId] ?? { title: '', body: '' }), ...patch },
+    }))
+  }, [])
+
+  /** Jump the playhead to a callout from the side panel, the same way snapping to its dot does. */
+  const selectCalloutGuide = useCallback(
+    (guideId: string) => {
+      if (loadError || duration <= 0) return
+      const guide = calloutGuides.find((entry) => entry.id === guideId)
+      if (!guide) return
+      segmentPlayEndSecRef.current = null
+      videoRef.current?.pause()
+      setFocusedTtsClipId(null)
+      const sec = guide.centerNorm * duration
+      seekTo(sec)
+      setCurrentTime(sec)
+      syncCalloutDotStates(guide.id, guide.centerNorm)
+      snappedCalloutGuideIdRef.current = guide.id
+      focusedCalloutGuideIdRef.current = guide.id
+    },
+    [loadError, duration, calloutGuides, seekTo, syncCalloutDotStates],
+  )
+
+  // Keep the active callout visible in the panel while playing or scrubbing, unless the user is typing there.
+  useEffect(() => {
+    const list = calloutPanelListRef.current
+    if (!list || activeCalloutGuideId == null) return
+    if (list.contains(document.activeElement)) return
+    const item = list.querySelector<HTMLElement>(`[data-callout-id="${activeCalloutGuideId}"]`)
+    if (!item) return
+    const top = item.offsetTop - list.offsetTop
+    const bottom = top + item.offsetHeight
+    if (top < list.scrollTop) {
+      list.scrollTo({ top: top - 8, behavior: 'smooth' })
+    } else if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTo({ top: bottom - list.clientHeight + 8, behavior: 'smooth' })
+    }
+  }, [activeCalloutGuideId, calloutPanelOpen])
 
   const showTtsMicBadge = useMemo(() => {
     if (!tourVoiceEnabled) return false
@@ -1870,6 +2032,168 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
       <div
         className={`video-editor__preview-block${loadError ? ' video-editor__preview-block--error' : ''}`}
       >
+        {calloutPanelOpen ? (
+          <aside id="video-editor-callout-panel" className="video-editor__callout-panel" aria-label="Callouts">
+            <div className="video-editor__callout-panel-head">
+              <span className="video-editor__callout-panel-heading">Callouts</span>
+              <span className="video-editor__callout-panel-count">{calloutGuides.length}</span>
+              <button
+                type="button"
+                className="video-editor__callout-panel-close"
+                aria-label="Hide callouts panel"
+                onClick={() => setCalloutPanelOpen(false)}
+              >
+                <CloseRoundedIcon fontSize="small" aria-hidden />
+              </button>
+            </div>
+            <ol ref={calloutPanelListRef} className="video-editor__callout-panel-list">
+              {calloutGuides.map((guide, index) => {
+                const text = calloutTextById[guide.id] ?? { title: '', body: '' }
+                const settings = calloutSettingsById[guide.id] ?? DEFAULT_CALLOUT_SETTINGS
+                const media = calloutMediaById[guide.id] ?? null
+                const mediaThumb = media ? (
+                  <div className={`video-editor__callout-panel-thumb video-editor__callout-panel-thumb--${media.kind}`}>
+                    {media.kind === 'image' ? (
+                      <img src={media.url} alt="" draggable={false} />
+                    ) : (
+                      <>
+                        <video src={`${media.url}#t=0.5`} muted playsInline preload="metadata" />
+                        <span className="video-editor__callout-panel-thumb-badge" aria-hidden>
+                          <PlayArrowRoundedIcon fontSize="inherit" />
+                        </span>
+                      </>
+                    )}
+                    <Tooltip title={`Remove ${media.kind}`} placement="top" disableInteractive>
+                      <button
+                        type="button"
+                        className="video-editor__callout-panel-thumb-remove"
+                        aria-label={`Remove ${media.kind} ${media.name} from callout ${index + 1}`}
+                        // Keep focus in the text box when removing from inside it.
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          const editor = e.currentTarget.closest('.callout-rte')?.querySelector('.callout-rte__editor')
+                          if (editor instanceof HTMLElement) editor.focus()
+                          setCalloutMedia(guide.id, null)
+                        }}
+                      >
+                        <DeleteOutlineRoundedIcon fontSize="inherit" aria-hidden />
+                      </button>
+                    </Tooltip>
+                  </div>
+                ) : null
+                const isActive = guide.id === activeCalloutGuideId
+                const isSkipped = calloutSpeedByGuideId[guide.id] === 'skip'
+                const isPast = !isActive && visitedCalloutGuideIds.has(guide.id)
+                const timeLabel = formatRulerLabel(guide.centerNorm * duration)
+                return (
+                  <li
+                    key={guide.id}
+                    data-callout-id={guide.id}
+                    className={
+                      'video-editor__callout-panel-item' +
+                      (isActive ? ' video-editor__callout-panel-item--active' : '') +
+                      (isPast ? ' video-editor__callout-panel-item--past' : '') +
+                      (isSkipped ? ' video-editor__callout-panel-item--skipped' : '')
+                    }
+                    onClick={() => {
+                      if (!isActive) selectCalloutGuide(guide.id)
+                    }}
+                  >
+                    <div className="video-editor__callout-panel-meta">
+                      <button
+                        type="button"
+                        className="video-editor__callout-panel-jump"
+                        aria-label={`Go to callout ${index + 1} at ${timeLabel}`}
+                        aria-current={isActive ? 'step' : undefined}
+                      >
+                        <span className="video-editor__callout-panel-index">{index + 1}</span>
+                      </button>
+                      <CalloutMetaSelect
+                        label="Type"
+                        variant="chip"
+                        value={settings.kind}
+                        options={CALLOUT_KIND_OPTIONS}
+                        onChange={(kind) => updateCalloutSettings(guide.id, { kind })}
+                      />
+                      {settings.kind === 'callout' ? (
+                        <span className="video-editor__callout-panel-meta-reveal">
+                          <CalloutMetaSelect
+                            label="Target"
+                            value={settings.target}
+                            options={CALLOUT_TARGET_OPTIONS}
+                            onChange={(target) => updateCalloutSettings(guide.id, { target })}
+                          />
+                          <CalloutMetaSelect
+                            label="Position"
+                            value={settings.position}
+                            options={CALLOUT_POSITION_OPTIONS}
+                            onChange={(position) => updateCalloutSettings(guide.id, { position })}
+                          />
+                        </span>
+                      ) : null}
+                      <span className="video-editor__callout-panel-meta-end">
+                        {isSkipped ? (
+                          <Tooltip title="Skipped during playback" placement="top" disableInteractive>
+                            <span className="video-editor__callout-panel-skip" aria-label="Skipped">
+                              <FastForwardOutlinedIcon fontSize="inherit" aria-hidden />
+                            </span>
+                          </Tooltip>
+                        ) : null}
+                        <span className="video-editor__callout-panel-time">{timeLabel}</span>
+                      </span>
+                    </div>
+                    <div className="video-editor__callout-panel-content">
+                      {mediaThumb}
+                      <div className="video-editor__callout-panel-text">
+                        <textarea
+                          className="video-editor__callout-panel-title-input"
+                          rows={1}
+                          value={text.title}
+                          placeholder="Untitled callout"
+                          aria-label={`Callout ${index + 1} title`}
+                          spellCheck
+                          onFocus={() => {
+                            if (!isActive) selectCalloutGuide(guide.id)
+                          }}
+                          onChange={(e) => updateCalloutText(guide.id, { title: e.target.value.replace(/\n/g, ' ') })}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault()
+                              const body = e.currentTarget.nextElementSibling?.querySelector('.callout-rte__editor')
+                              if (body instanceof HTMLElement) {
+                                body.focus()
+                                const range = document.createRange()
+                                range.selectNodeContents(body)
+                                range.collapse(false)
+                                const selection = document.getSelection()
+                                selection?.removeAllRanges()
+                                selection?.addRange(range)
+                              }
+                            }
+                            if (e.key === 'Escape') e.currentTarget.blur()
+                          }}
+                        />
+                        <CalloutRichTextEditor
+                          html={text.body}
+                          placeholder="Add callout text"
+                          ariaLabel={`Callout ${index + 1} text`}
+                          onFocus={() => {
+                            if (!isActive) selectCalloutGuide(guide.id)
+                          }}
+                          onChange={(html) => updateCalloutText(guide.id, { body: html })}
+                          hasMedia={media != null}
+                          media={mediaThumb}
+                          onAddMedia={(next) => setCalloutMedia(guide.id, next)}
+                        />
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </aside>
+        ) : null}
         <div className="video-editor__preview-stage">
           <div
             ref={previewSurfaceRef}
@@ -1916,6 +2240,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                     key={`tour-callout-${activeCalloutGuideId}`}
                     className={
                       'video-editor__tour-callout-layer' +
+                      (activeTourCallout.kind === 'modal' ? ' video-editor__tour-callout-layer--modal' : '') +
                       (focusedTtsClipId != null ? ' video-editor__tour-callout-layer--tts-dimmed' : '')
                     }
                     aria-live="polite"
@@ -1923,27 +2248,74 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                     <div
                       className={
                         'video-editor__tour-callout-group' +
-                        ` video-editor__tour-callout-group--bubble-${activeTourCallout.bubbleSide}`
+                        (activeTourCallout.kind === 'modal'
+                          ? ' video-editor__tour-callout-group--modal'
+                          : ` video-editor__tour-callout-group--bubble-${activeTourCallout.placement}` +
+                            ` video-editor__tour-callout-group--target-${activeTourCallout.target}`)
                       }
-                      style={{
-                        left: `${activeTourCallout.anchorXPct}%`,
-                        top: `${activeTourCallout.anchorYPct}%`,
-                      }}
+                      style={
+                        activeTourCallout.kind === 'modal'
+                          ? { left: '50%', top: '50%' }
+                          : {
+                              left: `${activeTourCallout.anchorXPct}%`,
+                              top: `${activeTourCallout.anchorYPct}%`,
+                            }
+                      }
                     >
-                      <div className="video-editor__tour-callout-anchor">
-                        <span className="video-editor__tour-callout-dot-halo" aria-hidden />
-                        <span className="video-editor__tour-callout-dot" aria-hidden />
-                      </div>
+                      {activeTourCallout.kind === 'callout' && activeTourCallout.target === 'hotspot' ? (
+                        <div className="video-editor__tour-callout-anchor">
+                          <span className="video-editor__tour-callout-dot-halo" aria-hidden />
+                          <span className="video-editor__tour-callout-dot" aria-hidden />
+                        </div>
+                      ) : null}
+                      {activeTourCallout.kind === 'callout' && activeTourCallout.target === 'area' ? (
+                        <div className="video-editor__tour-callout-target-area" aria-hidden />
+                      ) : null}
                       <div
                         className={
                           'video-editor__tour-callout-bubble' +
-                          (activeTourCallout.bubbleSide === 'right'
-                            ? ' video-editor__tour-callout-bubble--pointer-left'
-                            : ' video-editor__tour-callout-bubble--pointer-right')
+                          (activeTourCallout.kind === 'modal' || activeTourCallout.target === 'none'
+                            ? ''
+                            : ` video-editor__tour-callout-bubble--pointer-${
+                                (
+                                  {
+                                    right: 'left',
+                                    left: 'right',
+                                    top: 'down',
+                                    bottom: 'up',
+                                  } as const
+                                )[activeTourCallout.placement]
+                              }`)
                         }
                       >
-                        <p className="video-editor__tour-callout-title">{activeTourCallout.title}</p>
-                        <p className="video-editor__tour-callout-body">{activeTourCallout.body}</p>
+                        {activeTourCallout.media ? (
+                          <div className="video-editor__tour-callout-media">
+                            {activeTourCallout.media.kind === 'image' ? (
+                              <img src={activeTourCallout.media.url} alt="" draggable={false} />
+                            ) : (
+                              <video src={activeTourCallout.media.url} muted autoPlay loop playsInline />
+                            )}
+                          </div>
+                        ) : null}
+                        <p
+                          className={
+                            'video-editor__tour-callout-title' +
+                            (activeTourCallout.title.trim() ? '' : ' video-editor__tour-callout-text--empty')
+                          }
+                        >
+                          {activeTourCallout.title.trim() ? activeTourCallout.title : 'Untitled callout'}
+                        </p>
+                        {richTextHasContent(activeTourCallout.body) ? (
+                          <div
+                            className="video-editor__tour-callout-body callout-rich-text"
+                            // Body HTML only comes from the callout editor (formatting commands, plain-text paste).
+                            dangerouslySetInnerHTML={{ __html: activeTourCallout.body }}
+                          />
+                        ) : (
+                          <p className="video-editor__tour-callout-body video-editor__tour-callout-text--empty">
+                            Add callout text
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2055,6 +2427,24 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                   role="group"
                   aria-label="Timeline playback and editing"
                 >
+              <Tooltip
+                title="Show callouts panel"
+                placement="top"
+                disableInteractive
+                enterDelay={400}
+              >
+                <span className="video-editor__timeline-toolbar-transport-tooltip-wrap">
+                  <button
+                    type="button"
+                    className="video-editor__timeline-toolbar-transport-btn video-editor__callout-panel-toggle"
+                    aria-label="Show callouts panel"
+                    aria-controls="video-editor-callout-panel"
+                    onClick={() => setCalloutPanelOpen(true)}
+                  >
+                    <ViewSidebarOutlinedIcon fontSize="small" aria-hidden />
+                  </button>
+                </span>
+              </Tooltip>
               <Tooltip
                 title={`Add callout at ${formatRulerLabel(currentTime)}`}
                 placement="top"

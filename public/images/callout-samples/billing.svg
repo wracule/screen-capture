@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff9356"/>
+      <stop offset="100%" stop-color="#ff2d78"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="#eef1f6"/>
+  <!-- plan panel -->
+  <rect x="28" y="28" width="584" height="304" rx="16" fill="#ffffff" stroke="#e1e5ec"/>
+  <rect x="52" y="52" width="120" height="14" rx="7" fill="#1f2430"/>
+  <rect x="52" y="76" width="200" height="9" rx="4.5" fill="#a3a9b4"/>
+  <!-- payment card -->
+  <rect x="52" y="112" width="236" height="148" rx="14" fill="url(#card)"/>
+  <rect x="72" y="132" width="34" height="24" rx="5" fill="#ffffff" opacity="0.55"/>
+  <text x="72" y="206" font-size="18" font-weight="600" fill="#ffffff" letter-spacing="2">•••• •••• •••• 4242</text>
+  <rect x="72" y="226" width="80" height="8" rx="4" fill="#ffffff" opacity="0.7"/>
+  <rect x="236" y="222" width="32" height="16" rx="4" fill="#ffffff" opacity="0.7"/>
+  <!-- usage -->
+  <rect x="320" y="112" width="268" height="148" rx="12" fill="#f7f8fb" stroke="#e1e5ec"/>
+  <rect x="340" y="132" width="90" height="10" rx="5" fill="#1f2430"/>
+  <text x="340" y="182" font-size="28" font-weight="700" fill="#1f2430">$1,240</text>
+  <rect x="470" y="164" width="98" height="20" rx="10" fill="#dff5e8"/>
+  <rect x="484" y="170" width="70" height="8" rx="4" fill="#2f9e63"/>
+  <rect x="340" y="206" width="228" height="10" rx="5" fill="#e3e6ec"/>
+  <rect x="340" y="206" width="150" height="10" rx="5" fill="#2f76ff"/>
+  <rect x="340" y="230" width="120" height="8" rx="4" fill="#a3a9b4"/>
+  <!-- footer -->
+  <rect x="52" y="284" width="140" height="9" rx="4.5" fill="#a3a9b4"/>
+  <rect x="468" y="276" width="120" height="30" rx="15" fill="#1f2430"/>
+  <rect x="490" y="287" width="76" height="8" rx="4" fill="#ffffff"/>
+</svg>

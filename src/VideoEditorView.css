@@ -302,7 +302,7 @@
   flex: 1 1 0%;
   min-height: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   justify-content: stretch;
   gap: 0;
   padding: 0;
@@ -586,6 +586,90 @@
   right: -9px;
   border-width: 9px 0 9px 9px;
   border-color: transparent transparent transparent #2f76ff;
+}
+
+/* Distance from the anchor point to the bubble edge, per target type. */
+.video-editor__tour-callout-group {
+  --tour-callout-gap-x: 9px;
+  --tour-callout-gap-y: 9px;
+}
+
+.video-editor__tour-callout-group--target-area {
+  --tour-callout-area-w: 128px;
+  --tour-callout-area-h: 48px;
+  --tour-callout-gap-x: calc(var(--tour-callout-area-w) / 2 + 12px);
+  --tour-callout-gap-y: calc(var(--tour-callout-area-h) / 2 + 12px);
+}
+
+.video-editor__tour-callout-group--target-none {
+  --tour-callout-gap-x: 0px;
+  --tour-callout-gap-y: 0px;
+}
+
+.video-editor__tour-callout-group--bubble-right .video-editor__tour-callout-bubble {
+  left: calc(50% + var(--tour-callout-gap-x));
+}
+
+.video-editor__tour-callout-group--bubble-left .video-editor__tour-callout-bubble {
+  right: calc(50% + var(--tour-callout-gap-x));
+}
+
+.video-editor__tour-callout-group--bubble-top .video-editor__tour-callout-bubble,
+.video-editor__tour-callout-group--bubble-bottom .video-editor__tour-callout-bubble {
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.video-editor__tour-callout-group--bubble-top .video-editor__tour-callout-bubble {
+  bottom: calc(50% + var(--tour-callout-gap-y));
+}
+
+.video-editor__tour-callout-group--bubble-bottom .video-editor__tour-callout-bubble {
+  top: calc(50% + var(--tour-callout-gap-y));
+}
+
+.video-editor__tour-callout-bubble--pointer-down::before {
+  top: auto;
+  bottom: -9px;
+  left: 50%;
+  border-width: 9px 9px 0 9px;
+  border-color: #2f76ff transparent transparent transparent;
+  transform: translateX(-50%);
+}
+
+.video-editor__tour-callout-bubble--pointer-up::before {
+  top: -9px;
+  left: 50%;
+  border-width: 0 9px 9px 9px;
+  border-color: transparent transparent #2f76ff transparent;
+  transform: translateX(-50%);
+}
+
+.video-editor__tour-callout-target-area {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--tour-callout-area-w);
+  height: var(--tour-callout-area-h);
+  border: 2px dashed #ff9356;
+  border-radius: 8px;
+  background: rgba(255, 147, 86, 0.12);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+  transform: translate(-50%, -50%);
+}
+
+.video-editor__tour-callout-layer--modal {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.video-editor__tour-callout-group--modal .video-editor__tour-callout-bubble {
+  --tour-callout-bubble-w: 340px;
+  top: 50%;
+  left: 50%;
+  padding: 20px 22px 22px;
+  transform: translate(-50%, -50%);
+  text-align: center;
 }
 
 .video-editor__tour-callout-title {
@@ -3145,4 +3229,566 @@
 .video-editor__crop-mode-apply:hover {
   background: #ffa571;
   border-color: #ff9356;
+}
+
+/* ---------- Callouts side panel ---------- */
+
+.video-editor__callout-panel-toggle {
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.video-editor__callout-panel-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+
+.video-editor__tour-callout-text--empty {
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+
+.video-editor__callout-panel {
+  --callout-panel-accent: #ff9356;
+  box-sizing: border-box;
+  flex: 0 0 380px;
+  width: 380px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1e1e1e;
+  color: #f4f7ff;
+}
+
+.video-editor__callout-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.video-editor__callout-panel-heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.video-editor__callout-panel-count {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.video-editor__callout-panel-close {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+
+.video-editor__callout-panel-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.video-editor__callout-panel-list {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 8px 24px;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.video-editor__callout-panel-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.video-editor__callout-panel-item + .video-editor__callout-panel-item {
+  margin-top: 9px;
+}
+
+/* Divider between callouts, centered in the gap above each row after the first. */
+.video-editor__callout-panel-item + .video-editor__callout-panel-item::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.video-editor__callout-panel-item::before {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 3px;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.video-editor__callout-panel-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.video-editor__callout-panel-item--active,
+.video-editor__callout-panel-item--active:hover {
+  background: rgba(255, 147, 86, 0.08);
+}
+
+.video-editor__callout-panel-item--active::before {
+  background: var(--callout-panel-accent);
+}
+
+.video-editor__callout-panel-item:focus-within {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.video-editor__callout-panel-item--active:focus-within {
+  background: rgba(255, 147, 86, 0.1);
+}
+
+.video-editor__callout-panel-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 4px;
+}
+
+.video-editor__callout-panel-meta-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding-left: 6px;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+}
+
+.video-editor__callout-panel-jump {
+  appearance: none;
+  display: inline-flex;
+  margin: 0 2px 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.video-editor__callout-panel-jump:focus-visible {
+  outline: 2px solid var(--callout-panel-accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.video-editor__callout-panel-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.video-editor__callout-panel-item--active .video-editor__callout-panel-index {
+  background: var(--callout-panel-accent);
+  color: #1e1e1e;
+}
+
+.video-editor__callout-panel-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.video-editor__callout-panel-item--active .video-editor__callout-panel-time {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.video-editor__callout-panel-skip {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
+}
+
+.video-editor__callout-panel-title-input,
+.video-editor__callout-panel-body-input {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 4px;
+  margin-inline: -4px;
+  width: calc(100% + 8px);
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  cursor: text;
+}
+
+.video-editor__callout-panel-title-input {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.video-editor__callout-panel-body-input {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.video-editor__callout-panel-title-input:hover,
+.video-editor__callout-panel-body-input:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.video-editor__callout-panel-title-input:focus,
+.video-editor__callout-panel-body-input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.video-editor__callout-panel-title-input::placeholder,
+.video-editor__callout-panel-body-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+  font-style: italic;
+}
+
+.video-editor__callout-panel-item--past .video-editor__callout-panel-title-input,
+.video-editor__callout-panel-item--past .callout-rte__editor {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.video-editor__callout-panel-item--skipped .video-editor__callout-panel-title-input,
+.video-editor__callout-panel-item--skipped .callout-rte__editor {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- Callout setting dropdowns (panel header row) ---------- */
+
+.callout-meta-select {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 22px;
+  padding: 0 2px 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.callout-meta-select:hover,
+.callout-meta-select--open {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.callout-meta-select:focus-visible {
+  outline: 2px solid #ff9356;
+  outline-offset: 1px;
+}
+
+.callout-meta-select--chip {
+  padding-left: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+}
+
+.callout-meta-select--chip:hover,
+.callout-meta-select--chip.callout-meta-select--open {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.callout-meta-select__icon {
+  display: inline-flex;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.callout-meta-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.callout-meta-select .callout-meta-select__caret {
+  margin-left: -4px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.callout-meta-select__menu.MuiPaper-root {
+  min-width: 170px;
+  margin-top: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: #33363d;
+  color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.callout-meta-select__menu-heading {
+  padding: 4px 12px 4px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  list-style: none;
+}
+
+.callout-meta-select__menu .callout-meta-select__menu-item {
+  gap: 8px;
+  margin: 0 4px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 0.8rem;
+}
+
+.callout-meta-select__menu .callout-meta-select__menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.callout-meta-select__menu .callout-meta-select__menu-item.Mui-selected,
+.callout-meta-select__menu .callout-meta-select__menu-item.Mui-selected:hover {
+  background: rgba(255, 147, 86, 0.14);
+  color: #ff9356;
+}
+
+.callout-meta-select__menu .callout-meta-select__menu-item.Mui-selected .callout-meta-select__icon {
+  color: #ff9356;
+}
+
+.callout-meta-select__menu-label {
+  flex: 1;
+}
+
+.callout-meta-select__check {
+  font-size: 16px;
+}
+
+/* Target and Position stay out of the way unless the callout is selected, hovered, focused, or one of their menus is open. */
+.video-editor__callout-panel-meta-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.video-editor__callout-panel-item--active .video-editor__callout-panel-meta-reveal,
+.video-editor__callout-panel-item:hover .video-editor__callout-panel-meta-reveal,
+.video-editor__callout-panel-item:focus-within .video-editor__callout-panel-meta-reveal,
+.video-editor__callout-panel-meta-reveal:has(.callout-meta-select--open) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- Callout media thumbnail (panel) and media in the video bubble ---------- */
+
+.video-editor__callout-panel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+}
+
+.video-editor__callout-panel-content:has(.video-editor__callout-panel-thumb) {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+/* Title spans the row; the thumbnail and text sit side by side beneath it. */
+.video-editor__callout-panel-text {
+  display: contents;
+}
+
+.video-editor__callout-panel-content .video-editor__callout-panel-title-input {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.video-editor__callout-panel-content .callout-rte {
+  grid-column: -2 / -1;
+  grid-row: 2;
+}
+
+/* While editing, the thumbnail moves into the text box, so the row drops to one column. */
+.video-editor__callout-panel-content:has(.callout-rte--focused) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.video-editor__callout-panel-content:has(.callout-rte--focused) > .video-editor__callout-panel-thumb {
+  display: none;
+}
+
+.video-editor__callout-panel-content .callout-rte--focused {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.video-editor__callout-panel-thumb {
+  position: relative;
+  grid-column: 1;
+  grid-row: 2;
+  width: 56px;
+  height: 56px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #2a2c31;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.video-editor__callout-panel-thumb img,
+.video-editor__callout-panel-thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.video-editor__callout-panel-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.video-editor__callout-panel-thumb-badge {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+}
+
+.video-editor__callout-panel-thumb-remove {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(30, 30, 30, 0.85);
+  color: #fff;
+  font-size: 18px;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.video-editor__callout-panel-thumb:hover::after,
+.video-editor__callout-panel-thumb:focus-within::after,
+.video-editor__callout-panel-thumb:hover .video-editor__callout-panel-thumb-remove,
+.video-editor__callout-panel-thumb-remove:focus-visible {
+  opacity: 1;
+}
+
+.video-editor__callout-panel-thumb-remove:hover {
+  background: #e5484d;
+}
+
+.video-editor__callout-panel-thumb-remove:focus-visible {
+  outline: 2px solid #ff9356;
+  outline-offset: 1px;
+}
+
+.video-editor__tour-callout-media {
+  margin: -4px -6px 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  aspect-ratio: 16 / 9;
+}
+
+.video-editor__tour-callout-media img,
+.video-editor__tour-callout-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sidebar glyph mirrored so its panel sits on the left, matching the callouts panel. */
+.video-editor__callout-panel-toggle svg {
+  transform: scaleX(-1);
 }

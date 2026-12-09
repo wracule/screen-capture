@@ -1,0 +1,252 @@
+/* Shared rich text content styles: callout panel editor and the callout bubble on the video. */
+.callout-rich-text > :first-child {
+  margin-top: 0;
+}
+
+.callout-rich-text > :last-child {
+  margin-bottom: 0;
+}
+
+.callout-rich-text p,
+.callout-rich-text div {
+  margin: 0 0 0.4em;
+}
+
+.callout-rich-text h3 {
+  margin: 0.2em 0 0.3em;
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.callout-rich-text h4 {
+  margin: 0.2em 0 0.3em;
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.callout-rich-text ul,
+.callout-rich-text ol {
+  margin: 0.2em 0 0.4em;
+  padding-left: 1.25em;
+}
+
+.callout-rich-text li + li {
+  margin-top: 0.15em;
+}
+
+.callout-rich-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Editor ---------- */
+
+.callout-rte {
+  position: relative;
+}
+
+/* Focused: toolbar and text share one box, toolbar docked along its top edge. */
+.callout-rte--focused {
+  margin: 4px -6px 0;
+  border: 1px solid rgba(255, 147, 86, 0.55);
+  border-radius: 8px;
+  background: #2a2c31;
+  box-shadow: 0 0 0 3px rgba(255, 147, 86, 0.12);
+}
+
+.callout-rte__toolbar {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px 7px 0 0;
+  background: #33363d;
+}
+
+.callout-rte__group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-inline: 3px;
+}
+
+.callout-rte__group + .callout-rte__group {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.callout-rte__group:last-child {
+  margin-left: auto;
+}
+
+.callout-rte__btn-wrap {
+  display: inline-flex;
+}
+
+.callout-rte__btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.callout-rte__btn svg {
+  font-size: 18px;
+}
+
+.callout-rte__btn:hover:not([aria-disabled='true']) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.callout-rte__btn--active,
+.callout-rte__btn--active:hover:not([aria-disabled='true']) {
+  background: rgba(255, 147, 86, 0.18);
+  color: #ff9356;
+}
+
+.callout-rte__btn[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.callout-rte__btn--ai[aria-disabled='true'] {
+  opacity: 0.75;
+}
+
+.callout-rte__btn--paragraph {
+  width: auto;
+  padding-inline: 4px 0;
+}
+
+.callout-rte__pilcrow {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.callout-rte__btn .callout-rte__caret {
+  font-size: 16px;
+  margin-left: -3px;
+}
+
+.callout-rte__menu-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.callout-rte__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: #33363d;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.callout-rte__menu-item {
+  appearance: none;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.callout-rte__menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.callout-rte__menu-item--selected {
+  color: #ff9356;
+}
+
+.callout-rte__menu-item--h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.callout-rte__menu-item--h4 {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.callout-rte__editor {
+  min-height: 1.5em;
+  margin-inline: -4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+  overflow-wrap: anywhere;
+  outline: none;
+  cursor: text;
+}
+
+.callout-rte__editor:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.callout-rte--focused .callout-rte__editor,
+.callout-rte--focused .callout-rte__editor:hover {
+  min-height: 4.5em;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border-radius: 0 0 7px 7px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.callout-rte__editor:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(255, 255, 255, 0.35);
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* Focused: media thumbnail sits inside the box, left of the text. */
+.callout-rte--focused .callout-rte__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.callout-rte__media {
+  flex: none;
+  padding: 8px 0 10px 10px;
+}
+
+.callout-rte__body .callout-rte__editor {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.callout-rte--focused .callout-rte__media + .callout-rte__editor {
+  padding-left: 0;
+}
