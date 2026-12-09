@@ -18,7 +18,7 @@ import Tooltip from '@mui/material/Tooltip'
 import './CalloutRichTextEditor.css'
 
 export type CalloutMedia = {
-  kind: 'image' | 'video'
+  kind: 'image' | 'video' | 'audio'
   url: string
   name: string
 }
@@ -136,11 +136,13 @@ type CalloutRichTextEditorProps = {
   ariaLabel: string
   onChange: (html: string) => void
   onFocus?: () => void
-  /** Called with a picked image or video file; the callout keeps one media item, shown as a thumbnail. */
+  /** Called with a picked image, video or audio file; a callout holds one media item, and adding replaces it. */
   onAddMedia?: (media: CalloutMedia) => void
   hasMedia?: boolean
   /** Media thumbnail shown inside the box, left of the text, while editing. */
   media?: ReactNode
+  /** Shown inside the box under the text while editing (a sound bite). */
+  footer?: ReactNode
 }
 
 /**
@@ -156,10 +158,14 @@ export function CalloutRichTextEditor({
   onAddMedia,
   hasMedia = false,
   media,
+  footer,
 }: CalloutRichTextEditorProps) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const imageInputRef = useRef<HTMLInputElement>(null)
-  const videoInputRef = useRef<HTMLInputElement>(null)
+  const mediaInputRefs = {
+    image: useRef<HTMLInputElement>(null),
+    video: useRef<HTMLInputElement>(null),
+    audio: useRef<HTMLInputElement>(null),
+  }
   const editorRef = useRef<HTMLDivElement>(null)
   const [focused, setFocused] = useState(false)
   const [formats, setFormats] = useState<FormatState>(EMPTY_FORMATS)
@@ -349,17 +355,21 @@ export function CalloutRichTextEditor({
             <ToolbarButton
               label={hasMedia ? 'Replace media with an image' : 'Add image'}
               disabled={!onAddMedia}
-              onClick={() => imageInputRef.current?.click()}
+              onClick={() => mediaInputRefs.image.current?.click()}
             >
               <AddPhotoAlternateOutlinedIcon fontSize="small" />
             </ToolbarButton>
-            <ToolbarButton label="Add audio (coming soon)" disabled>
+            <ToolbarButton
+              label={hasMedia ? 'Replace media with a sound bite' : 'Add sound bite'}
+              disabled={!onAddMedia}
+              onClick={() => mediaInputRefs.audio.current?.click()}
+            >
               <GraphicEqIcon fontSize="small" />
             </ToolbarButton>
             <ToolbarButton
               label={hasMedia ? 'Replace media with a video' : 'Add video'}
               disabled={!onAddMedia}
-              onClick={() => videoInputRef.current?.click()}
+              onClick={() => mediaInputRefs.video.current?.click()}
             >
               <VideocamOutlinedIcon fontSize="small" />
             </ToolbarButton>
@@ -371,12 +381,12 @@ export function CalloutRichTextEditor({
           </div>
         </div>
       ) : null}
-      {(['image', 'video'] as const).map((kind) => (
+      {(['image', 'video', 'audio'] as const).map((kind) => (
         <input
           key={kind}
-          ref={kind === 'image' ? imageInputRef : videoInputRef}
+          ref={mediaInputRefs[kind]}
           type="file"
-          accept={kind === 'image' ? 'image/*' : 'video/*'}
+          accept={`${kind}/*`}
           hidden
           tabIndex={-1}
           onChange={(e) => {
@@ -413,6 +423,7 @@ export function CalloutRichTextEditor({
           }}
         />
       </div>
+      {focused && footer ? <div className="callout-rte__footer">{footer}</div> : null}
     </div>
   )
 }

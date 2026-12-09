@@ -36,6 +36,7 @@ import Tooltip from '@mui/material/Tooltip'
 import ChatAddOnOutlined from './icons/ChatAddOnOutlined'
 import { CalloutRichTextEditor, richTextHasContent, type CalloutMedia } from './CalloutRichTextEditor'
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import { CalloutSoundBite } from './CalloutSoundBite'
 import { CalloutMetaSelect, type CalloutMetaOption } from './CalloutMetaSelect'
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded'
 import WebAssetRoundedIcon from '@mui/icons-material/WebAssetRounded'
@@ -609,6 +610,7 @@ function createSeedCalloutMediaMap(): Record<string, CalloutMedia> {
     'callout-seed-1': { kind: 'image', url: `${base}images/callout-samples/dashboard.svg`, name: 'dashboard.svg' },
     'callout-seed-3': { kind: 'video', url: `${base}videos/talking-head.mp4`, name: 'talking-head.mp4' },
     'callout-seed-4': { kind: 'image', url: `${base}images/callout-samples/settings.svg`, name: 'settings.svg' },
+    'callout-seed-5': { kind: 'audio', url: `${base}audio/sound-bite.m4a`, name: 'sound-bite.m4a' },
     'callout-seed-7': { kind: 'image', url: `${base}images/callout-samples/billing.svg`, name: 'billing.svg' },
     'callout-seed-8': { kind: 'video', url: `${base}videos/preview.mp4`, name: 'preview.mp4' },
   }
@@ -2051,9 +2053,12 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                 const text = calloutTextById[guide.id] ?? { title: '', body: '' }
                 const settings = calloutSettingsById[guide.id] ?? DEFAULT_CALLOUT_SETTINGS
                 const media = calloutMediaById[guide.id] ?? null
+                const mediaLabel = media?.kind === 'audio' ? 'sound bite' : media?.kind
                 const mediaThumb = media ? (
                   <div className={`video-editor__callout-panel-thumb video-editor__callout-panel-thumb--${media.kind}`}>
-                    {media.kind === 'image' ? (
+                    {media.kind === 'audio' ? (
+                      <CalloutSoundBite audio={media} variant="tile" />
+                    ) : media.kind === 'image' ? (
                       <img src={media.url} alt="" draggable={false} />
                     ) : (
                       <>
@@ -2063,11 +2068,11 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                         </span>
                       </>
                     )}
-                    <Tooltip title={`Remove ${media.kind}`} placement="top" disableInteractive>
+                    <Tooltip title={`Remove ${mediaLabel}`} placement="top" disableInteractive>
                       <button
                         type="button"
                         className="video-editor__callout-panel-thumb-remove"
-                        aria-label={`Remove ${media.kind} ${media.name} from callout ${index + 1}`}
+                        aria-label={`Remove ${mediaLabel} ${media.name} from callout ${index + 1}`}
                         // Keep focus in the text box when removing from inside it.
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={(e) => {
@@ -2288,7 +2293,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                               }`)
                         }
                       >
-                        {activeTourCallout.media ? (
+                        {activeTourCallout.media && activeTourCallout.media.kind !== 'audio' ? (
                           <div className="video-editor__tour-callout-media">
                             {activeTourCallout.media.kind === 'image' ? (
                               <img src={activeTourCallout.media.url} alt="" draggable={false} />
@@ -2316,6 +2321,9 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                             Add callout text
                           </p>
                         )}
+                        {activeTourCallout.media?.kind === 'audio' ? (
+                          <CalloutSoundBite audio={activeTourCallout.media} variant="bubble" />
+                        ) : null}
                       </div>
                     </div>
                   </div>

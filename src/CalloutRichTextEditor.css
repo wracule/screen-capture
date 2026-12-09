@@ -250,3 +250,7 @@
 .callout-rte--focused .callout-rte__media + .callout-rte__editor {
   padding-left: 0;
 }
+
+.callout-rte__footer {
+  padding: 0 10px 10px;
+}
