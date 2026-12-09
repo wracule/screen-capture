@@ -801,6 +801,8 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
   const [calloutSettingsById, setCalloutSettingsById] = useState<Record<string, CalloutSettings>>({})
   const [calloutMediaById, setCalloutMediaById] = useState<Record<string, CalloutMedia>>(() => createSeedCalloutMediaMap())
   const [calloutPanelOpen, setCalloutPanelOpen] = useState(true)
+  /** Prototype only: triple-click the video area to preview the panel's empty state (callouts are kept). */
+  const [calloutPanelPreviewEmpty, setCalloutPanelPreviewEmpty] = useState(false)
   const calloutPanelListRef = useRef<HTMLOListElement>(null)
   const [ttsClips, setTtsClips] = useState<TtsClip[]>([])
   const [focusedTtsClipId, setFocusedTtsClipId] = useState<string | null>(null)
@@ -2035,7 +2037,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
           <aside id="video-editor-callout-panel" className="video-editor__callout-panel" aria-label="Callouts">
             <div className="video-editor__callout-panel-head">
               <span className="video-editor__callout-panel-heading">Callouts</span>
-              <span className="video-editor__callout-panel-count">{calloutGuides.length}</span>
+              <span className="video-editor__callout-panel-count">{calloutPanelPreviewEmpty ? 0 : calloutGuides.length}</span>
               <Tooltip title="Hide callouts" placement="bottom" disableInteractive enterDelay={400}>
                 <button
                   type="button"
@@ -2049,6 +2051,30 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                 </button>
               </Tooltip>
             </div>
+            {calloutPanelPreviewEmpty || calloutGuides.length === 0 ? (
+              <div className="video-editor__callout-panel-empty">
+                <span className="video-editor__callout-panel-empty-icon" aria-hidden>
+                  <ChatAddOnOutlined fontSize="inherit" />
+                </span>
+                <p className="video-editor__callout-panel-empty-title">No callouts yet</p>
+                <p className="video-editor__callout-panel-empty-body">
+                  Add a callout at any point in the video. Each one shows up here so you can edit its text and media
+                  without scrubbing the timeline.
+                </p>
+                <button
+                  type="button"
+                  className="video-editor__callout-panel-empty-add"
+                  disabled={!calloutPanelPreviewEmpty && !canAddCalloutGuide}
+                  onClick={() => {
+                    setCalloutPanelPreviewEmpty(false)
+                    if (canAddCalloutGuide) addCalloutGuide()
+                  }}
+                >
+                  <ChatAddOnOutlined fontSize="small" aria-hidden />
+                  Add callout at {formatRulerLabel(currentTime)}
+                </button>
+              </div>
+            ) : (
             <ol ref={calloutPanelListRef} className="video-editor__callout-panel-list">
               {calloutGuides.map((guide, index) => {
                 const text = calloutTextById[guide.id] ?? { title: '', body: '' }
@@ -2198,6 +2224,7 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                 )
               })}
             </ol>
+            )}
           </aside>
         ) : (
           // Collapsed: a floating "Callouts" pill in the top-left corner reopens the panel (like Figma's pages pill).
@@ -2210,11 +2237,20 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
             onClick={() => setCalloutPanelOpen(true)}
           >
             <span className="video-editor__callouts-pill-label">Callouts</span>
-            <span className="video-editor__callout-panel-count">{calloutGuides.length}</span>
+            <span className="video-editor__callout-panel-count">{calloutPanelPreviewEmpty ? 0 : calloutGuides.length}</span>
             <ViewSidebarOutlinedIcon className="video-editor__callout-panel-sidebar-icon" fontSize="small" aria-hidden />
           </button>
         )}
-        <div className="video-editor__preview-stage">
+        <div
+          className="video-editor__preview-stage"
+          onClick={(e) => {
+            // Prototype shortcut: a triple-click anywhere in the video area toggles the panel's empty state.
+            if (e.detail !== 3) return
+            if ((e.target as HTMLElement).closest('button, input, textarea, [contenteditable="true"]')) return
+            setCalloutPanelPreviewEmpty((v) => !v)
+            setCalloutPanelOpen(true)
+          }}
+        >
           <div
             ref={previewSurfaceRef}
             className={`video-editor__preview-surface${cropUiOpen && !loadError ? ' video-editor__preview-surface--crop-open' : ''}`}
@@ -2255,9 +2291,11 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                   playsInline
                   controls={false}
                   style={videoStyle}
-                  onClick={() => {
+                  onClick={(e) => {
                     const v = videoRef.current
                     if (!v) return
+                    // Clicks 1 and 3 toggle, so a triple-click (the empty-state shortcut) leaves playback as it was.
+                    if (e.detail === 2 || e.detail > 3) return
                     if (v.paused) void v.play()
                     else v.pause()
                   }}

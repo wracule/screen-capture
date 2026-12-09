@@ -3869,3 +3869,76 @@
 .video-editor__callout-panel-item .callout-rte--focused {
   margin-inline: 0;
 }
+
+/* ---------- Callouts panel: empty state ---------- */
+.video-editor__callout-panel-empty {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 40px 56px;
+  text-align: center;
+}
+
+.video-editor__callout-panel-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  border: 1px solid var(--video-editor-callouts-border);
+  border-radius: 4px;
+  background: var(--video-editor-callouts-head-bg);
+  color: var(--callout-panel-accent);
+  font-size: 24px;
+}
+
+.video-editor__callout-panel-empty-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f4f7ff;
+}
+
+.video-editor__callout-panel-empty-body {
+  max-width: 260px;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.video-editor__callout-panel-empty-add {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 10px;
+  padding: 0 14px 0 10px;
+  border: none;
+  border-radius: 4px;
+  background: var(--video-editor-primary-gradient);
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.video-editor__callout-panel-empty-add:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.video-editor__callout-panel-empty-add:focus-visible {
+  outline: 2px solid #ea4c99;
+  outline-offset: 2px;
+}
+
+.video-editor__callout-panel-empty-add:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
