@@ -54,10 +54,10 @@
 /* Focused: toolbar and text share one box, toolbar docked along its top edge. */
 .callout-rte--focused {
   margin: 4px -6px 0;
-  border: 1px solid rgba(255, 147, 86, 0.55);
+  border: 1px solid rgba(234, 76, 153, 0.55);
   border-radius: 8px;
   background: #2a2c31;
-  box-shadow: 0 0 0 3px rgba(255, 147, 86, 0.12);
+  box-shadow: 0 0 0 3px rgba(234, 76, 153, 0.12);
 }
 
 .callout-rte__toolbar {
@@ -114,8 +114,8 @@
 
 .callout-rte__btn--active,
 .callout-rte__btn--active:hover:not([aria-disabled='true']) {
-  background: rgba(255, 147, 86, 0.18);
-  color: #ff9356;
+  background: rgba(234, 76, 153, 0.18);
+  color: #ea4c99;
 }
 
 .callout-rte__btn[aria-disabled='true'] {
@@ -181,7 +181,7 @@
 }
 
 .callout-rte__menu-item--selected {
-  color: #ff9356;
+  color: #ea4c99;
 }
 
 .callout-rte__menu-item--h3 {

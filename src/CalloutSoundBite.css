@@ -1,5 +1,5 @@
 .callout-sound-bite {
-  --sound-bite-accent: #ff9356;
+  --sound-bite-accent: #ea4c99;
   position: relative;
   display: flex;
   align-items: center;
@@ -136,7 +136,10 @@
   height: 100%;
   padding: 6px;
   border-radius: inherit;
-  background: linear-gradient(145deg, #3a2a24, #24262c);
+  /* The brand gradient, faded over the dark panel color. */
+  background:
+    linear-gradient(135deg, rgba(225, 0, 109, 0.3) 33%, rgba(254, 76, 6, 0.3) 88%),
+    #24262c;
   color: rgba(255, 255, 255, 0.85);
 }
 

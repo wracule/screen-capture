@@ -30,7 +30,6 @@ import FastRewindRoundedIcon from '@mui/icons-material/FastRewindRounded'
 import FastForwardRoundedIcon from '@mui/icons-material/FastForwardRounded'
 import RecordVoiceOverRoundedIcon from '@mui/icons-material/RecordVoiceOverRounded'
 import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined'
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import FastForwardOutlinedIcon from '@mui/icons-material/FastForwardOutlined'
 import Tooltip from '@mui/material/Tooltip'
 import ChatAddOnOutlined from './icons/ChatAddOnOutlined'
@@ -1967,12 +1966,10 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
           )}
         </div>
         <div className="video-editor__brand" aria-hidden>
-          <img
-            src={`${import.meta.env.BASE_URL}images/dynamic-tour-logo.png`}
-            alt=""
+          {/* The logo's shape, filled with the brand gradient through a CSS mask. */}
+          <span
             className="video-editor__brand-logo"
-            width={28}
-            height={28}
+            style={{ ['--brand-logo-url' as string]: `url(${import.meta.env.BASE_URL}images/dynamic-tour-logo.png)` }}
           />
           <span className="video-editor__brand-text">Dynamic Tour</span>
         </div>
@@ -2039,14 +2036,18 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
             <div className="video-editor__callout-panel-head">
               <span className="video-editor__callout-panel-heading">Callouts</span>
               <span className="video-editor__callout-panel-count">{calloutGuides.length}</span>
-              <button
-                type="button"
-                className="video-editor__callout-panel-close"
-                aria-label="Hide callouts panel"
-                onClick={() => setCalloutPanelOpen(false)}
-              >
-                <CloseRoundedIcon fontSize="small" aria-hidden />
-              </button>
+              <Tooltip title="Hide callouts" placement="bottom" disableInteractive enterDelay={400}>
+                <button
+                  type="button"
+                  className="video-editor__callout-panel-close"
+                  aria-label="Hide callouts panel"
+                  aria-expanded
+                  aria-controls="video-editor-callout-panel"
+                  onClick={() => setCalloutPanelOpen(false)}
+                >
+                  <ViewSidebarOutlinedIcon className="video-editor__callout-panel-sidebar-icon" fontSize="small" aria-hidden />
+                </button>
+              </Tooltip>
             </div>
             <ol ref={calloutPanelListRef} className="video-editor__callout-panel-list">
               {calloutGuides.map((guide, index) => {
@@ -2198,7 +2199,21 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
               })}
             </ol>
           </aside>
-        ) : null}
+        ) : (
+          // Collapsed: a floating "Callouts" pill in the top-left corner reopens the panel (like Figma's pages pill).
+          <button
+            type="button"
+            className="video-editor__callouts-pill"
+            aria-label="Show callouts panel"
+            aria-expanded={false}
+            aria-controls="video-editor-callout-panel"
+            onClick={() => setCalloutPanelOpen(true)}
+          >
+            <span className="video-editor__callouts-pill-label">Callouts</span>
+            <span className="video-editor__callout-panel-count">{calloutGuides.length}</span>
+            <ViewSidebarOutlinedIcon className="video-editor__callout-panel-sidebar-icon" fontSize="small" aria-hidden />
+          </button>
+        )}
         <div className="video-editor__preview-stage">
           <div
             ref={previewSurfaceRef}
@@ -2435,24 +2450,6 @@ export function VideoEditorView({ videoSrc, onDone, onSave, onDelete }: VideoEdi
                   role="group"
                   aria-label="Timeline playback and editing"
                 >
-              <Tooltip
-                title="Show callouts panel"
-                placement="top"
-                disableInteractive
-                enterDelay={400}
-              >
-                <span className="video-editor__timeline-toolbar-transport-tooltip-wrap">
-                  <button
-                    type="button"
-                    className="video-editor__timeline-toolbar-transport-btn video-editor__callout-panel-toggle"
-                    aria-label="Show callouts panel"
-                    aria-controls="video-editor-callout-panel"
-                    onClick={() => setCalloutPanelOpen(true)}
-                  >
-                    <ViewSidebarOutlinedIcon fontSize="small" aria-hidden />
-                  </button>
-                </span>
-              </Tooltip>
               <Tooltip
                 title={`Add callout at ${formatRulerLabel(currentTime)}`}
                 placement="top"

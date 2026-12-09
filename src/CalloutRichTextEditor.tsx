@@ -335,8 +335,8 @@ export function CalloutRichTextEditor({
               <svg width="0" height="0" aria-hidden focusable="false" style={{ position: 'absolute' }}>
                 <defs>
                   <linearGradient id="callout-rte-ai-gradient" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#ff2d78" />
-                    <stop offset="100%" stopColor="#ff9356" />
+                    <stop offset="33%" stopColor="#e1006d" />
+                    <stop offset="88%" stopColor="#fe4c06" />
                   </linearGradient>
                 </defs>
               </svg>
