@@ -1,6 +1,10 @@
 .video-editor {
   --video-editor-inline-inset: clamp(1rem, 2.3vw, 1.5rem);
   /* Brand gradient for primary actions (Save, Play): pink to orange, slanted -45°. */
+  /* One gray for the collapsed Callouts pill and the expanded panel's header. */
+  --video-editor-callouts-head-bg: #3a3a3d;
+  /* Light gray edge shared by the pill and the expanded panel, visible against the header gray too. */
+  --video-editor-callouts-border: #55555a;
   --video-editor-primary-gradient: linear-gradient(135deg, #e1006d 33%, #fe4c06 88%);
   --video-editor-root-pad-x: 32px;
   --video-editor-panel-grey: #444444;
@@ -313,7 +317,13 @@
   margin-inline: calc(-1 * var(--video-editor-root-pad-x));
   width: calc(100% + 2 * var(--video-editor-root-pad-x));
   min-width: calc(100% + 2 * var(--video-editor-root-pad-x));
-  background: var(--video-editor-preview-chrome-bg);
+  /* The backdrop spans the whole area so the floating callouts panel sits on it too. */
+  /* Editing area backdrop from the HTML Unification tour editor stage, with its glows toned down. */
+  background-color: #121014;
+  background-image:
+    radial-gradient(58% 48% at 100% 100%, rgba(122, 76, 52, 0.6) 0%, rgba(90, 54, 36, 0.32) 42%, rgba(42, 36, 54, 0) 72%),
+    radial-gradient(75% 60% at 0% 0%, rgba(90, 76, 112, 0.6) 0%, rgba(76, 70, 88, 0) 62%),
+    radial-gradient(120% 100% at 50% 42%, #3a3742 0%, #221f29 52%, #121014 100%);
 }
 
 .video-editor__preview-block--error {
@@ -335,12 +345,6 @@
   padding-top: var(--video-editor-preview-stage-padding);
   padding-inline: var(--video-editor-preview-stage-padding);
   padding-bottom: var(--video-editor-preview-stage-padding);
-  /* Editing area backdrop from the HTML Unification tour editor stage, with its glows toned down. */
-  background-color: #121014;
-  background-image:
-    radial-gradient(58% 48% at 100% 100%, rgba(122, 76, 52, 0.6) 0%, rgba(90, 54, 36, 0.32) 42%, rgba(42, 36, 54, 0) 72%),
-    radial-gradient(75% 60% at 0% 0%, rgba(90, 76, 112, 0.6) 0%, rgba(76, 70, 88, 0) 62%),
-    radial-gradient(120% 100% at 50% 42%, #3a3742 0%, #221f29 52%, #121014 100%);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -3290,7 +3294,9 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  /* Expanded, it docks to the top, bottom and left of the editing area; collapsed, it's the floating pill. */
+  overflow: hidden;
+  border-right: 1px solid var(--video-editor-callouts-border);
   background: #1e1e1e;
   color: #f4f7ff;
 }
@@ -3302,6 +3308,7 @@
   flex-shrink: 0;
   padding: 12px 12px 10px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--video-editor-callouts-head-bg);
 }
 
 .video-editor__callout-panel-heading {
@@ -3822,13 +3829,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 10px 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  /* Same height as the expanded panel's header, top border to divider. */
+  height: 52px;
+  /* 2px extra on top so the label sits where it does in the header (12px over, 10px under). */
+  padding: 2px 10px 0 16px;
+  border: 1px solid var(--video-editor-callouts-border);
   border-radius: 4px;
-  background: rgba(58, 58, 60, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--video-editor-callouts-head-bg);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   color: #f4f7ff;
   font: inherit;
@@ -3837,8 +3845,8 @@
 }
 
 .video-editor__callouts-pill:hover {
-  background: rgba(72, 72, 75, 0.9);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: #444447;
+  border-color: #66666b;
 }
 
 .video-editor__callouts-pill:focus-visible {
