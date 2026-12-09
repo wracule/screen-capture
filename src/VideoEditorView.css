@@ -3359,10 +3359,10 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 14px 10px 12px;
-  border-radius: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .video-editor__callout-panel-item + .video-editor__callout-panel-item {
@@ -3381,18 +3381,6 @@
   pointer-events: none;
 }
 
-.video-editor__callout-panel-item::before {
-  content: '';
-  position: absolute;
-  right: 4px;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 3px;
-  background: transparent;
-  transition: background 0.15s ease;
-}
-
 .video-editor__callout-panel-item:hover {
   background: rgba(255, 255, 255, 0.04);
 }
@@ -3402,8 +3390,9 @@
   background: rgba(234, 76, 153, 0.08);
 }
 
-.video-editor__callout-panel-item--active::before {
-  background: var(--callout-panel-accent);
+/* The callout in focus gets a full border instead of a bar on one side. */
+.video-editor__callout-panel-item--active {
+  box-shadow: inset 0 0 0 1px var(--callout-panel-accent);
 }
 
 .video-editor__callout-panel-item:focus-within {
@@ -3867,3 +3856,8 @@
   color: rgba(255, 255, 255, 0.78);
 }
 
+
+/* Keep the focused text box inside the row's padding so it stays clear of the active border. */
+.video-editor__callout-panel-item .callout-rte--focused {
+  margin-inline: 0;
+}

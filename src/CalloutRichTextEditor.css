@@ -73,7 +73,7 @@
   display: flex;
   align-items: center;
   gap: 1px;
-  padding-inline: 3px;
+  padding-inline: 2px;
 }
 
 .callout-rte__group + .callout-rte__group {
@@ -93,7 +93,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  width: 25px;
   height: 28px;
   padding: 0;
   border: none;
